@@ -1,5 +1,12 @@
 namespace Database {
-    const string COLUMNS      = """(
+    const string COLUMNS_ACCOUNTS       = """(
+        accountId   CHAR(36) PRIMARY KEY,
+        accountName TEXT,
+        expiry      INT
+    )""";
+    const string TYPE_REPLACE_PATTERN   = " |CHAR\\(36\\)|INT|TEXT|VARCHAR\\(27\\)|PRIMARY KEY";
+    const string COLUMNS_ACCOUNTS_NAMES = Regex::Replace(COLUMNS_ACCOUNTS, TYPE_REPLACE_PATTERN, "");
+    const string COLUMNS_MAPS           = """(
         authorId    CHAR(36),
         lastPlayed  INT,
         mapId       CHAR(36),
@@ -10,21 +17,10 @@ namespace Database {
         tmxId       INT,
         type        INT
     )""";
-    const string COLUMN_NAMES = """(
-        authorId,
-        lastPlayed,
-        mapId,
-        mapUid,
-        nameRaw,
-        ordinal,
-        source,
-        tmxId,
-        type
-    )""";
-    const string FILE         = IO::FromStorageFolder("history.db");
-    const string FILE_OLD     = IO::FromStorageFolder("history.json");
-    const string FILE_OLD_BAD = IO::FromStorageFolder("history_bad.json");
-    const string TABLE        = "Maps";
+    const string COLUMNS_MAPS_NAMES     = Regex::Replace(COLUMNS_MAPS, TYPE_REPLACE_PATTERN, "");
+    const string FILE                   = IO::FromStorageFolder("history.db");
+    const string FILE_OLD               = IO::FromStorageFolder("history.json");
+    const string FILE_OLD_BAD           = IO::FromStorageFolder("history_bad.json");
 
     [Setting hidden]
     bool S_Migrated = false;
@@ -41,7 +37,7 @@ namespace Database {
             }
 
             @_db = SQLite::Database(FILE);
-            _db.Execute("CREATE TABLE IF NOT EXISTS " + TABLE + " " + COLUMNS);
+            _db.Execute("CREATE TABLE IF NOT EXISTS Maps " + COLUMNS_MAPS);
             locked = true;
         }
 
@@ -73,7 +69,7 @@ namespace Database {
         }
 
         try {
-            db.Execute("REPLACE INTO " + TABLE + " " + COLUMN_NAMES + " VALUES " + map.ToQuery());
+            db.Execute("REPLACE INTO Maps " + COLUMNS_MAPS_NAMES + " VALUES " + map.ToQuery());
             trace("added map " + map.uidWrapped);
 
         } catch {
@@ -108,7 +104,7 @@ namespace Database {
 
     void Clear() {
         try {
-            Lock().Execute("DELETE FROM " + TABLE);
+            Lock().Execute("DELETE FROM Maps");
             maps = {};
             mapsByUid.DeleteAll();
         } catch {
@@ -124,7 +120,7 @@ namespace Database {
 
         SQLite::Statement@ s;
         try {
-            @s = Lock().Prepare("SELECT * FROM " + TABLE);
+            @s = Lock().Prepare("SELECT * FROM Maps");
         } catch {
             error("Database::Load(): " + getExceptionInfo());
             return;
@@ -280,7 +276,7 @@ namespace Database {
         trace("removing " + StrWrap(uid));
 
         try {
-            Lock().Execute("DELETE FROM " + TABLE + " WHERE mapUid = " + StrWrap(uid));
+            Lock().Execute("DELETE FROM Maps WHERE mapUid = " + StrWrap(uid));
             Map@ map;
             mapsByUid.Get(uid, @map);
             if (map !is null) {
