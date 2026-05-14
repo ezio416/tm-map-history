@@ -41,14 +41,6 @@ class Map {
         return "https://core.trackmania.nadeo.live/maps/" + id + "/file";
     }
 
-    string get_thumbnailPath() {
-        return IO::FromStorageFolder(uid + ".jpg");
-    }
-
-    string get_thumbnailUrl() {
-        return "https://core.trackmania.nadeo.live/maps/" + id + "/thumbnail.jpg";
-    }
-
     private UI::Texture@ _thumbnail;
     UI::Texture@ get_thumbnail() {
         if (_thumbnail !is null) {
@@ -57,6 +49,14 @@ class Map {
 
         LoadThumbnail();
         return null;
+    }
+
+    string get_thumbnailPath() {
+        return IO::FromStorageFolder(uid + ".jpg");
+    }
+
+    string get_thumbnailUrl() {
+        return "https://core.trackmania.nadeo.live/maps/" + id + "/thumbnail.jpg";
     }
 
     string get_uidWrapped() {
