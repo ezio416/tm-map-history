@@ -1,8 +1,8 @@
-const string  pluginColor   = "\\$0AF";
-const string  pluginIcon    = Icons::ClockO;
-Meta::Plugin@ pluginMeta    = Meta::ExecutingPlugin();
-const string  pluginTitle   = pluginColor + pluginIcon + "\\$G " + pluginMeta.Name;
-const vec4    rowBgAltColor = vec4(vec3(), 0.5f);
+const string  PLUGIN_COLOR = "\\$0af";
+const string  PLUGIN_ICON  = Icons::ClockO;
+Meta::Plugin@ PLUGIN_META  = Meta::ExecutingPlugin();
+const string  PLUGIN_TITLE = PLUGIN_COLOR + PLUGIN_ICON + "\\$g " + PLUGIN_META.Name;
+const vec4    ROW_BG_ALT   = vec4(vec3(), 0.5f);
 
 void Main() {
     Database::MigrateFromJsonAsync();
@@ -33,7 +33,7 @@ void Main() {
                     mapsByUid.Set(map.uid, @map);
                 } else if (map.lastPlayed > 0) {  // TODO make setting
                     UI::ShowNotification(
-                        pluginTitle,
+                        PLUGIN_TITLE,
                         Time::FormatString("You last played this map on %F at %T", map.lastPlayed)
                     );
                 }
@@ -63,14 +63,14 @@ void Render() {
         return;
     }
 
-    if (UI::Begin(pluginTitle + "###main-" + pluginMeta.ID, S_Enabled)) {
+    if (UI::Begin(PLUGIN_TITLE + "###main-" + PLUGIN_META.ID, S_Enabled)) {
         RenderWindow();
     }
     UI::End();
 }
 
 void RenderMenu() {
-    if (UI::MenuItem(pluginTitle, "", S_Enabled)) {
+    if (UI::MenuItem(PLUGIN_TITLE, "", S_Enabled)) {
         S_Enabled = !S_Enabled;
     }
 }

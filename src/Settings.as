@@ -39,7 +39,7 @@ void SettingsTab_Debug() {
 
     if (UI::BeginChild("##child-debug")) {
         if (UI::BeginTable("##table-debug", 10, UI::TableFlags::RowBg | UI::TableFlags::ScrollY)) {
-            UI::PushStyleColor(UI::Col::TableRowBgAlt, rowBgAltColor);
+            UI::PushStyleColor(UI::Col::TableRowBgAlt, ROW_BG_ALT);
 
             UI::TableSetupScrollFreeze(0, 1);
             UI::TableSetupColumn("#",                UI::TableColumnFlags::WidthFixed, scale * 50.0f);
