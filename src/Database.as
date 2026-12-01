@@ -121,7 +121,7 @@ namespace Database {
 
         SQLite::Statement@ s;
         try {
-            @s = Lock().Prepare("SELECT * FROM Maps");
+            @s = Lock().Prepare("SELECT * FROM Maps ORDER BY timestamp ASC, ordinal ASC");
         } catch {
             error("Database::Load(): " + getExceptionInfo());
             return;
