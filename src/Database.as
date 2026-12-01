@@ -38,7 +38,8 @@ namespace Database {
             }
 
             @_db = SQLite::Database(FILE);
-            _db.Execute("CREATE TABLE IF NOT EXISTS Maps " + COLUMNS_MAPS);
+            // Execute("CREATE TABLE IF NOT EXISTS Accounts " + COLUMNS_ACCOUNTS);
+            Execute("CREATE TABLE IF NOT EXISTS Maps " + COLUMNS_MAPS);
             locked = true;
         }
 

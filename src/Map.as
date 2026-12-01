@@ -37,6 +37,18 @@ class Map {
     MapType      type        = MapType::Unknown;
     string       uid;
 
+    private string _authorName;
+    string get_authorName() {
+        if (_authorName.Length == 0) {
+            Account@ author = GetAccount(authorId);
+            if (author !is null) {
+                _authorName = author.name;
+            }
+        }
+
+        return _authorName;
+    }
+
     string get_downloadUrl() {
         return "https://core.trackmania.nadeo.live/maps/" + id + "/file";
     }
