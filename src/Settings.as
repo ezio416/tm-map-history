@@ -88,7 +88,7 @@ void SettingsTab_Debug() {
                     if (UI::Button(Icons::Refresh)) {
                         map.GetInfo();
                     }
-                    UI::SetItemTooltip("get info");
+                    UI::SetTooltip("get info");
                     UI::EndDisabled();
 
                     UI::SameLine();
@@ -96,7 +96,7 @@ void SettingsTab_Debug() {
                     if (UI::Button(Icons::Play)) {
                         map.Play();
                     }
-                    UI::SetItemTooltip("play");
+                    UI::SetTooltip("play");
                     UI::EndDisabled();
 
                     UI::SameLine();
@@ -104,27 +104,27 @@ void SettingsTab_Debug() {
                     if (UI::Button(Icons::Pencil)) {
                         map.Edit();
                     }
-                    UI::SetItemTooltip("edit");
+                    UI::SetTooltip("edit");
                     UI::EndDisabled();
 
                     UI::SameLine();
                     if (UI::Button(Icons::Download)) {
                         map.Download();
                     }
-                    UI::SetItemTooltip("download");
+                    UI::SetTooltip("download");
 
                     UI::SameLine();
                     if (UI::Button(Icons::Heartbeat)) {
                         map.OpenTmio();
                     }
-                    UI::SetItemTooltip("trackmania.io");
+                    UI::SetTooltip("trackmania.io");
 
                     UI::SameLine();
                     UI::BeginDisabled(map.tmxId == -1);
                     if (UI::Button(Icons::Exchange)) {
                         map.OpenTmx();
                     }
-                    UI::SetItemTooltip("trackmania.exchange");
+                    UI::SetTooltip("trackmania.exchange");
                     UI::EndDisabled();
 
                     UI::SameLine();
@@ -132,12 +132,12 @@ void SettingsTab_Debug() {
                         if (UI::Button(Icons::Heart)) {
                             map.RemoveFromFavorites();
                         }
-                        UI::SetItemTooltip("remove from favorites");
+                        UI::SetTooltip("remove from favorites");
                     } else {
                         if (UI::Button(Icons::HeartO)) {
                             map.AddToFavorites();
                         }
-                        UI::SetItemTooltip("add to favorites");
+                        UI::SetTooltip("add to favorites");
                     }
 
                     UI::SameLine();
