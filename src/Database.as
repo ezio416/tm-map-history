@@ -21,6 +21,7 @@ namespace Database {
     const string FILE                   = IO::FromStorageFolder("history.db");
     const string FILE_OLD               = IO::FromStorageFolder("history.json");
     const string FILE_OLD_BAD           = IO::FromStorageFolder("history_bad.json");
+    const string FILE_OLD_BACKUP        = IO::FromStorageFolder("history_backup.json");
 
     [Setting hidden]
     bool S_Migrated = false;
@@ -268,6 +269,12 @@ namespace Database {
 
         GetInfosAsync(toMigrateByUid);
         AddMany(toMigrate);
+
+        try {
+            IO::Move(FILE_OLD, FILE_OLD_BACKUP);
+        } catch {
+            error("Database::MigrateFromJson(): " + getExceptionInfo());
+        }
 
         S_Migrated = true;
     }
