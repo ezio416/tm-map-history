@@ -90,17 +90,13 @@ void RenderWindow() {
 
     UI::SeparatorText("Maps: " + maps.Length);
 
-    if (UI::BeginTable("##table-maps", 7, UI::TableFlags::RowBg | UI::TableFlags::ScrollY)) {
+    if (UI::BeginTable("##table-maps", 3, UI::TableFlags::RowBg | UI::TableFlags::ScrollY)) {
         UI::PushStyleColor(UI::Col::TableRowBgAlt, ROW_BG_ALT);
 
         UI::TableSetupScrollFreeze(0, 1);
         UI::TableSetupColumn("Name");
         UI::TableSetupColumn("Last Played", UI::TableColumnFlags::WidthFixed, scale * 220.0f);
-        UI::TableSetupColumn("Play",        UI::TableColumnFlags::WidthFixed, scale * 35.0f);
-        UI::TableSetupColumn("Edit",        UI::TableColumnFlags::WidthFixed, scale * 35.0f);
-        UI::TableSetupColumn("Save",        UI::TableColumnFlags::WidthFixed, scale * 35.0f);
-        UI::TableSetupColumn("TMIO",        UI::TableColumnFlags::WidthFixed, scale * 35.0f);
-        UI::TableSetupColumn("TMX",         UI::TableColumnFlags::WidthFixed, scale * 35.0f);
+        UI::TableSetupColumn("Actions",     UI::TableColumnFlags::WidthFixed, scale * 340.0f);
         UI::TableHeadersRow();
 
         UI::ListClipper clipper(maps.Length);
@@ -124,33 +120,67 @@ void RenderWindow() {
                 }
 
                 UI::TableNextColumn();
-                UI::BeginDisabled(!Permissions::PlayLocalMap());
-                if (UI::Button(Icons::Play)) {
-                    map.Play();
-                }
-                UI::EndDisabled();
 
-                UI::TableNextColumn();
-                UI::BeginDisabled(!Permissions::OpenAdvancedMapEditor());
-                if (UI::Button(Icons::Pencil)) {
-                    map.Edit();
-                }
-                UI::EndDisabled();
+                    UI::BeginDisabled(gettingMapInfo);
+                    if (UI::Button(Icons::Refresh)) {
+                        map.GetInfo();
+                    }
+                    UI::SetTooltip("get info");
+                    UI::EndDisabled();
 
-                UI::TableNextColumn();
-                if (UI::Button(Icons::Download)) {
-                    map.Download();
-                }
+                    UI::SameLine();
+                    UI::BeginDisabled(!Permissions::PlayLocalMap());
+                    if (UI::Button(Icons::Play)) {
+                        map.Play();
+                    }
+                    UI::SetTooltip("play");
+                    UI::EndDisabled();
 
-                UI::TableNextColumn();
-                if (UI::Button(Icons::Heartbeat)) {
-                    map.OpenTmio();
-                }
+                    UI::SameLine();
+                    UI::BeginDisabled(!Permissions::OpenAdvancedMapEditor());
+                    if (UI::Button(Icons::Pencil)) {
+                        map.Edit();
+                    }
+                    UI::SetTooltip("edit");
+                    UI::EndDisabled();
 
-                UI::TableNextColumn();
-                if (UI::Button(Icons::Exchange)) {
-                    map.OpenTmx();
-                }
+                    UI::SameLine();
+                    if (UI::Button(Icons::Download)) {
+                        map.Download();
+                    }
+                    UI::SetTooltip("download");
+
+                    UI::SameLine();
+                    if (UI::Button(Icons::Heartbeat)) {
+                        map.OpenTmio();
+                    }
+                    UI::SetTooltip("trackmania.io");
+
+                    UI::SameLine();
+                    UI::BeginDisabled(map.tmxId == -1);
+                    if (UI::Button(Icons::Exchange)) {
+                        map.OpenTmx();
+                    }
+                    UI::SetTooltip("trackmania.exchange");
+                    UI::EndDisabled();
+
+                    UI::SameLine();
+                    if (map.favorite) {
+                        if (UI::Button(Icons::Heart)) {
+                            map.RemoveFromFavorites();
+                        }
+                        UI::SetTooltip("remove from favorites");
+                    } else {
+                        if (UI::Button(Icons::HeartO)) {
+                            map.AddToFavorites();
+                        }
+                        UI::SetTooltip("add to favorites");
+                    }
+
+                    UI::SameLine();
+                    if (UI::Button(Icons::TrashO)) {
+                        Database::Remove(map.uid);
+                    }
 
                 UI::PopID();
             }
