@@ -4,6 +4,8 @@ Meta::Plugin@ PLUGIN_META  = Meta::ExecutingPlugin();
 const string  PLUGIN_TITLE = PLUGIN_COLOR + PLUGIN_ICON + "\\$g " + PLUGIN_META.Name;
 const vec4    ROW_BG_ALT   = vec4(vec3(), 0.5f);
 
+bool g_colorMapNames = true;
+
 void Main() {
     Database::MigrateFromJsonAsync();
     Database::Load();
@@ -31,11 +33,16 @@ void Main() {
                     @map = Map(App.RootMap);
                     maps.InsertLast(@map);
                     mapsByUid.Set(map.uid, @map);
-                } else if (map.timestamp > 0) {  // TODO make setting
-                    UI::ShowNotification(
-                        PLUGIN_TITLE,
-                        Time::FormatString("You last played this map on %F at %T", map.timestamp)
-                    );
+                } else {
+                    maps.RemoveAt(maps.FindByRef(map));
+                    maps.InsertLast(@map);
+
+                    if (map.timestamp > 0) {  // TODO make setting
+                        UI::ShowNotification(
+                            PLUGIN_TITLE,
+                            Time::FormatString("You last played this map on %F at %T", map.timestamp)
+                        );
+                    }
                 }
 
                 map.GetInfoAsync();
@@ -76,5 +83,80 @@ void RenderMenu() {
 }
 
 void RenderWindow() {
-    ;
+    const int64 now   = Time::Stamp;
+    const float scale = UI::GetScale();
+
+    g_colorMapNames = UI::Checkbox("Colored Map Names", g_colorMapNames);
+
+    UI::SeparatorText("Maps: " + maps.Length);
+
+    if (UI::BeginTable("##table-maps", 7, UI::TableFlags::RowBg | UI::TableFlags::ScrollY)) {
+        UI::PushStyleColor(UI::Col::TableRowBgAlt, ROW_BG_ALT);
+
+        UI::TableSetupScrollFreeze(0, 1);
+        UI::TableSetupColumn("Name");
+        UI::TableSetupColumn("Last Played", UI::TableColumnFlags::WidthFixed, scale * 220.0f);
+        UI::TableSetupColumn("Play",        UI::TableColumnFlags::WidthFixed, scale * 35.0f);
+        UI::TableSetupColumn("Edit",        UI::TableColumnFlags::WidthFixed, scale * 35.0f);
+        UI::TableSetupColumn("Save",        UI::TableColumnFlags::WidthFixed, scale * 35.0f);
+        UI::TableSetupColumn("TMIO",        UI::TableColumnFlags::WidthFixed, scale * 35.0f);
+        UI::TableSetupColumn("TMX",         UI::TableColumnFlags::WidthFixed, scale * 35.0f);
+        UI::TableHeadersRow();
+
+        UI::ListClipper clipper(maps.Length);
+        while (clipper.Step()) {
+            for (int i = clipper.DisplayStart; i < clipper.DisplayEnd; i++) {
+                auto map = maps[maps.Length - 1 - i];
+                UI::PushID(map);
+
+                UI::TableNextRow();
+
+                UI::TableNextColumn();
+                UI::AlignTextToFramePadding();
+                UI::Text(g_colorMapNames ? map.nameColored : map.nameStripped);
+
+                UI::TableNextColumn();
+                UI::AlignTextToFramePadding();
+                if (map.timestamp > 0) {
+                    UI::Text(Time::FormatString("%F %T", map.timestamp) + "   (" + FormatSeconds(now - map.timestamp) + " ago)");
+                } else {
+                    UI::Text("?");
+                }
+
+                UI::TableNextColumn();
+                UI::BeginDisabled(!Permissions::PlayLocalMap());
+                if (UI::Button(Icons::Play)) {
+                    map.Play();
+                }
+                UI::EndDisabled();
+
+                UI::TableNextColumn();
+                UI::BeginDisabled(!Permissions::OpenAdvancedMapEditor());
+                if (UI::Button(Icons::Pencil)) {
+                    map.Edit();
+                }
+                UI::EndDisabled();
+
+                UI::TableNextColumn();
+                if (UI::Button(Icons::Download)) {
+                    map.Download();
+                }
+
+                UI::TableNextColumn();
+                if (UI::Button(Icons::Heartbeat)) {
+                    map.OpenTmio();
+                }
+
+                UI::TableNextColumn();
+                if (UI::Button(Icons::Exchange)) {
+                    map.OpenTmx();
+                }
+
+                UI::PopID();
+            }
+        }
+
+        UI::PopStyleColor();
+        UI::EndTable();
+    }
 }

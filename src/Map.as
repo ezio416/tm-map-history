@@ -78,7 +78,7 @@ class Map {
         authorId     = s.GetColumnString("authorId");
         id           = s.GetColumnString("mapId");
         uid          = s.GetColumnString("mapUid");
-        nameRaw      = s.GetColumnString("nameRaw");
+        nameRaw      = s.GetColumnString("nameRaw").Replace("\n", "");
         nameColored  = Text::OpenplanetFormatCodes(nameRaw);
         nameStripped = Text::StripFormatCodes(nameRaw);
         ordinal      = s.GetColumnInt("ordinal");

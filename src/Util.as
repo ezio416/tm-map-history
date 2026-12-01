@@ -2,6 +2,26 @@ string ColoredBool(const string&in text, const bool value) {
     return (value ? "\\$0F0" : "\\$F00") + text;
 }
 
+string FormatSeconds(int seconds, bool day = false, bool hour = false, bool minute = false) {
+    int minutes = seconds / 60;
+    seconds %= 60;
+    int hours = minutes / 60;
+    minutes %= 60;
+    int days = hours / 24;
+    hours %= 24;
+
+    if (days > 0) {
+        return days + "d";
+    }
+    if (hours > 0) {
+        return hours + "h";
+    }
+    if (minutes > 0) {
+        return minutes + "m";
+    }
+    return seconds + "s";
+}
+
 bool InMap() {
     auto App = cast<CTrackMania>(GetApp());
 
