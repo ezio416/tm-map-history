@@ -2,7 +2,7 @@ string ColoredBool(const string&in text, const bool value) {
     return (value ? "\\$0F0" : "\\$F00") + text;
 }
 
-string FormatSeconds(int seconds, bool day = false, bool hour = false, bool minute = false) {
+string FormatSeconds(int seconds) {
     int minutes = seconds / 60;
     seconds %= 60;
     int hours = minutes / 60;
