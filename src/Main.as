@@ -31,15 +31,15 @@ void Main() {
                     @map = Map(App.RootMap);
                     maps.InsertLast(@map);
                     mapsByUid.Set(map.uid, @map);
-                } else if (map.lastPlayed > 0) {  // TODO make setting
+                } else if (map.timestamp > 0) {  // TODO make setting
                     UI::ShowNotification(
                         PLUGIN_TITLE,
-                        Time::FormatString("You last played this map on %F at %T", map.lastPlayed)
+                        Time::FormatString("You last played this map on %F at %T", map.timestamp)
                     );
                 }
 
                 map.GetInfoAsync();
-                map.lastPlayed = Time::Stamp;
+                map.timestamp = Time::Stamp;
                 map.ordinal = -1;
                 map.source = MapSource::Plugin;
                 Database::Add(map);

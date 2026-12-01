@@ -2,18 +2,18 @@ namespace Database {
     const string COLUMNS_ACCOUNTS       = """(
         accountId   CHAR(36) PRIMARY KEY,
         accountName TEXT,
-        expiry      INT
+        timestamp   INT
     )""";
     const string TYPE_REPLACE_PATTERN   = " |CHAR\\(36\\)|INT|TEXT|VARCHAR\\(27\\)|PRIMARY KEY";
     const string COLUMNS_ACCOUNTS_NAMES = Regex::Replace(COLUMNS_ACCOUNTS, TYPE_REPLACE_PATTERN, "");
     const string COLUMNS_MAPS           = """(
         authorId    CHAR(36),
-        lastPlayed  INT,
         mapId       CHAR(36),
         mapUid      VARCHAR(27) PRIMARY KEY,
         nameRaw     TEXT,
         ordinal     INT,
         source      INT,
+        timestamp   INT,
         tmxId       INT,
         type        INT
     )""";
@@ -199,8 +199,8 @@ namespace Database {
             }
 
             const int64 timeWrite = Time::ParseFormatString("%d/%m/%Y %H:%M", Replay.Fid.TimeWrite) - tzOffset;
-            if (timeWrite > map.lastPlayed) {
-                map.lastPlayed = timeWrite;
+            if (timeWrite > map.timestamp) {
+                map.timestamp = timeWrite;
                 map.ordinal = -1;
             }
 

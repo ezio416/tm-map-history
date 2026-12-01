@@ -76,11 +76,11 @@ void SettingsTab_Debug() {
 
                     UI::TableNextColumn();
                     UI::AlignTextToFramePadding();
-                    UI::Text(map.lastPlayed > 0 ? tostring(map.lastPlayed) : "");
+                    UI::Text(map.timestamp > 0 ? tostring(map.timestamp) : "");
 
                     UI::TableNextColumn();
                     UI::AlignTextToFramePadding();
-                    UI::Text(map.lastPlayed > 0 ? Time::FormatString("%F %T", map.lastPlayed) : "");
+                    UI::Text(map.timestamp > 0 ? Time::FormatString("%F %T", map.timestamp) : "");
 
                     UI::TableNextColumn();
 

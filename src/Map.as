@@ -27,12 +27,12 @@ class Map {
     string       authorId;
     bool         favorite    = false;
     string       id;
-    int64        lastPlayed  = 0;
     string       nameColored;
     string       nameRaw;
     string       nameStripped;
     int          ordinal     = -1;  // legacy from json
     MapSource    source      = MapSource::Unknown;
+    int64        timestamp   = 0;
     int          tmxId       = -1;
     MapType      type        = MapType::Unknown;
     string       uid;
@@ -76,7 +76,6 @@ class Map {
 
     Map(SQLite::Statement@ s) {
         authorId     = s.GetColumnString("authorId");
-        lastPlayed   = s.GetColumnInt64("lastPlayed");
         id           = s.GetColumnString("mapId");
         uid          = s.GetColumnString("mapUid");
         nameRaw      = s.GetColumnString("nameRaw");
@@ -84,6 +83,7 @@ class Map {
         nameStripped = Text::StripFormatCodes(nameRaw);
         ordinal      = s.GetColumnInt("ordinal");
         source       = MapSource(s.GetColumnInt("source"));
+        timestamp    = s.GetColumnInt64("timestamp");
         tmxId        = s.GetColumnInt("tmxId");
         type         = MapType(s.GetColumnInt("type"));
     }
@@ -493,12 +493,12 @@ class Map {
     string ToQuery() {
         return "("
             + StrWrap(authorId) + ","
-            + lastPlayed + ","
             + StrWrap(id) + ","
             + uidWrapped + ","
             + StrWrap(nameRaw.Replace("'", "''")) + ","
             + ordinal + ","
             + int(source) + ","
+            + timestamp + ","
             + tmxId + ","
             + int(type)
         + ")";
