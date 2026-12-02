@@ -198,6 +198,7 @@ void RenderWindow() {
                 if (UI::Button(Icons::TrashO)) {
                     Database::Remove(map.uid);
                 }
+                UI::SetTooltip("remove");
 
                 UI::PopID();
             }
