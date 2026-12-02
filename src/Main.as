@@ -88,6 +88,23 @@ void RenderWindow() {
 
     g_colorMapNames = UI::Checkbox("Colored Map Names", g_colorMapNames);
 
+    if (!Database::S_LoadedReplays) {
+        UI::BeginDisabled(Database::loadingReplays);
+        UI::SameLine();
+        if (UI::Button(Icons::Refresh + (Database::loadingReplays
+            ? " Checking Replays Folder..."
+            : " Check Replays Folder (may take a long time)"
+        ))) {
+            startnew(Database::LoadFromReplaysAsync);
+        }
+        UI::EndDisabled();
+
+        if (Database::loadingReplays) {
+            UI::SameLine();
+            UI::Text("(button will hide itself when done, check log for progress)");
+        }
+    }
+
     UI::SeparatorText("Maps: " + maps.Length);
 
     if (UI::BeginTable("##table-maps", 3, UI::TableFlags::RowBg | UI::TableFlags::ScrollY)) {

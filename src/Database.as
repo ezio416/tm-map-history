@@ -23,8 +23,8 @@ namespace Database {
     const string FILE_OLD_BAD           = IO::FromStorageFolder("history_bad.json");
     const string FILE_OLD_BACKUP        = IO::FromStorageFolder("history_backup.json");
 
-    [Setting hidden]
-    bool S_Migrated = false;
+    [Setting hidden] bool S_LoadedReplays = false;
+    [Setting hidden] bool S_Migrated      = false;
 
     bool loadingReplays = false;
     bool locked         = false;
@@ -236,6 +236,7 @@ namespace Database {
         AddMany(needsInfo);
         LoadAsync();
 
+        S_LoadedReplays = true;
         loadingReplays = false;
     }
 
