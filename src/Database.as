@@ -180,7 +180,17 @@ namespace Database {
         Map@[]       needsInfo;
         dictionary   needsInfoByUid;
 
+        const uint64 MAX_FRAME_TIME = 50;
+        uint64       lastYield      = 0;
+        uint64       now;
+
         for (uint i = 0; i < App.ReplayRecordInfos.Length; i++) {
+            now = Time::Now;
+            if (now - lastYield >= MAX_FRAME_TIME) {
+                lastYield = now;
+                yield();
+            }
+
             CGameCtnReplayRecordInfo@ Replay = App.ReplayRecordInfos[i];
             if (false
                 or Replay is null
@@ -256,7 +266,17 @@ namespace Database {
         Map@[] toMigrate;
         dictionary toMigrateByUid;
 
+        const uint64 MAX_FRAME_TIME = 50;
+        uint64       lastYield      = 0;
+        uint64       now;
+
         for (uint i = 0; i < json.Length; i++) {
+            now = Time::Now;
+            if (now - lastYield >= MAX_FRAME_TIME) {
+                lastYield = now;
+                yield();
+            }
+
             try {
                 auto map = Map(json[tostring(i)]);
                 map.ordinal = i;
