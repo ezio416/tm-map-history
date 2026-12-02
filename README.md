@@ -5,12 +5,14 @@
 
 # Map History
 
-For the last maps you've played (default 1000, configurable), you can easily access them in a menu and do the following:
+Easily access all the maps you've recently played and do the following:
 
 - play (**paid access required**)
-- open in editor
+- edit
 - download
-- open its Trackmania.io page
+- view on Trackmania.io
+- view on Trackmania.exchange
+- add/remove from favorites
 
 This plugin is the successor to "Download Map." I created DM without thinking about extra features, and now its name is very restrictive.
 
