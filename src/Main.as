@@ -4,7 +4,7 @@ Meta::Plugin@ PLUGIN_META  = Meta::ExecutingPlugin();
 const string  PLUGIN_TITLE = PLUGIN_COLOR + PLUGIN_ICON + "\\$g " + PLUGIN_META.Name;
 const vec4    ROW_BG_ALT   = vec4(vec3(), 0.5f);
 
-bool g_colorMapNames = true;
+bool g_styleMapNames = true;
 
 void Main() {
     Database::MigrateFromJsonAsync();
@@ -86,7 +86,7 @@ void RenderWindow() {
     const int64 now   = Time::Stamp;
     const float scale = UI::GetScale();
 
-    g_colorMapNames = UI::Checkbox("Colored Map Names", g_colorMapNames);
+    g_styleMapNames = UI::Checkbox("Styled Map Names", g_styleMapNames);
 
     if (!Database::S_LoadedReplays) {
         UI::BeginDisabled(Database::loadingReplays);
@@ -126,12 +126,12 @@ void RenderWindow() {
 
                 UI::TableNextColumn();
                 UI::AlignTextToFramePadding();
-                UI::Text(g_colorMapNames ? map.nameColored : map.nameStripped);
+                UI::Text(g_styleMapNames ? map.nameColored : map.nameStripped);
 
                 UI::TableNextColumn();
                 UI::AlignTextToFramePadding();
                 if (map.timestamp > 0) {
-                    UI::Text(Time::FormatString("%F %T", map.timestamp) + "   (" + FormatSeconds(now - map.timestamp) + " ago)");
+                    UI::Text(Time::FormatString("%F   %T", map.timestamp) + "   (" + FormatSeconds(now - map.timestamp) + " ago)");
                 } else {
                     UI::Text("?");
                 }
