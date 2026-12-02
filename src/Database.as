@@ -114,7 +114,7 @@ namespace Database {
         }
     }
 
-    void Load() {
+    void LoadAsync() {
         trace("loading maps");
 
         maps = {};
@@ -128,7 +128,17 @@ namespace Database {
             return;
         }
 
+        const uint64 MAX_FRAME_TIME = 50;
+        uint64       lastYield      = 0;
+        uint64       now;
+
         while (s.NextRow()) {
+            now = Time::Now;
+            if (now - lastYield >= MAX_FRAME_TIME) {
+                lastYield = now;
+                yield();
+            }
+
             auto map = Map(s);
             maps.InsertLast(@map);
             mapsByUid.Set(map.uid, @map);
@@ -224,7 +234,7 @@ namespace Database {
 
         GetInfosAsync(needsInfoByUid);
         AddMany(needsInfo);
-        Load();
+        LoadAsync();
 
         loadingReplays = false;
     }

@@ -8,7 +8,7 @@ bool g_colorMapNames = true;
 
 void Main() {
     Database::MigrateFromJsonAsync();
-    Database::Load();
+    Database::LoadAsync();
     GetFavoritesAsync();
 
     auto App = cast<CTrackMania>(GetApp());
