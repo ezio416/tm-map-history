@@ -1,191 +1,210 @@
-const string downloadedFolder  = IO::FromUserGameFolder("Maps/Downloaded").Replace("\\", "/");
-bool         hasEditPermission = false;
-bool         hasPlayPermission = false;
-const string historyFile       = IO::FromStorageFolder("history.json");
-Map@[]       maps;
-const string title             = Icons::ClockO + " Map History";
+const string  PLUGIN_COLOR = "\\$0af";
+const string  PLUGIN_ICON  = Icons::ClockO;
+Meta::Plugin@ PLUGIN_META  = Meta::ExecutingPlugin();
+const string  PLUGIN_TITLE = PLUGIN_COLOR + PLUGIN_ICON + "\\$g " + PLUGIN_META.Name;
+const vec4    ROW_BG_ALT   = vec4(vec3(), 0.5f);
+
+bool g_styleMapNames = true;
 
 void Main() {
-    hasEditPermission = Permissions::OpenAdvancedMapEditor();
-    hasPlayPermission = Permissions::PlayLocalMap();
-
-    if (true
-        and !hasPlayPermission
-        and S_NotifyStarter
-    ) {
-        UI::ShowNotification(
-            title,
-            "Paid access is required to play maps, but you can still see your history and edit maps.",
-            vec4(1.0f, 0.1f, 0.1f, 0.8f)
-        );
-    }
+    Database::MigrateFromJsonAsync();
+    Database::LoadAsync();
+    GetFavoritesAsync();
 
     auto App = cast<CTrackMania>(GetApp());
 
-    LoadHistoryFile();
+    bool inMap = false;
+    bool wasInMap = false;
 
     while (true) {
         yield();
 
-        if (App.Editor is null) {
-            AddMap(App.RootMap);
+        inMap = InMap();
+
+        if (wasInMap != inMap) {
+            wasInMap = inMap;
+
+            if (inMap) {
+                Map@ map;
+
+                mapsByUid.Get(App.RootMap.EdChallengeId, @map);
+
+                if (map is null) {
+                    @map = Map(App.RootMap);
+                    maps.InsertLast(@map);
+                    mapsByUid.Set(map.uid, @map);
+                } else {
+                    maps.RemoveAt(maps.FindByRef(map));
+                    maps.InsertLast(@map);
+
+                    if (map.timestamp > 0) {  // TODO make setting
+                        UI::ShowNotification(
+                            PLUGIN_TITLE,
+                            Time::FormatString("You last played this map on %F at %T", map.timestamp)
+                        );
+                    }
+                }
+
+                map.GetInfoAsync();
+                map.timestamp = Time::Stamp;
+                map.ordinal = -1;
+                map.source = MapSource::Plugin;
+                Database::Add(map);
+            }
         }
     }
+}
+
+void Render() {
+    if (false
+        or !S_Enabled
+        or (true
+            and S_HideWithGame
+            and !UI::IsGameUIVisible()
+        )
+        or (true
+            and S_HideWithOP
+            and !UI::IsOverlayShown()
+        )
+    ) {
+        return;
+    }
+
+    if (UI::Begin(PLUGIN_TITLE + "###main-" + PLUGIN_META.ID, S_Enabled)) {
+        RenderWindow();
+    }
+    UI::End();
 }
 
 void RenderMenu() {
-    if (UI::BeginMenu(
-        title,
-        (false
-            or S_DownloadedFolder
-            or maps.Length > 0
-        )
-    )) {
-        if (S_DownloadedFolder) {
-            if (UI::MenuItem(Icons::ExternalLink + " Open \"Downloaded\" Folder")) {
-                OpenExplorerPath(downloadedFolder);
-            }
+    if (UI::MenuItem(PLUGIN_TITLE, "", S_Enabled)) {
+        S_Enabled = !S_Enabled;
+    }
+}
 
-            UI::Separator();
+void RenderWindow() {
+    const int64 now   = Time::Stamp;
+    const float scale = UI::GetScale();
+
+    g_styleMapNames = UI::Checkbox("Styled Map Names", g_styleMapNames);
+
+    if (!Database::S_LoadedReplays) {
+        UI::BeginDisabled(Database::loadingReplays);
+        UI::SameLine();
+        if (UI::Button(Icons::Refresh + (Database::loadingReplays
+            ? " Checking Replays Folder..."
+            : " Check Replays Folder (may take a long time)"
+        ))) {
+            startnew(Database::LoadFromReplaysAsync);
         }
+        UI::EndDisabled();
 
-        for (int i = maps.Length - 1; i >= 0; i--) {
-            Map@ map = maps[i];
+        if (Database::loadingReplays) {
+            UI::SameLine();
+            UI::Text("(button will hide itself when done, check log for progress)");
+        }
+    }
 
-            if (S_Simple) {
-                if (UI::MenuItem((S_MapNameColor ? map.nameColored : map.nameStripped) + "##" + map.uid)) {
+    UI::SeparatorText("Maps: " + maps.Length);
+
+    if (UI::BeginTable("##table-maps", 3, UI::TableFlags::RowBg | UI::TableFlags::ScrollY)) {
+        UI::PushStyleColor(UI::Col::TableRowBgAlt, ROW_BG_ALT);
+
+        UI::TableSetupScrollFreeze(0, 1);
+        UI::TableSetupColumn("Name");
+        UI::TableSetupColumn("Last Played", UI::TableColumnFlags::WidthFixed, scale * 220.0f);
+        UI::TableSetupColumn("Actions",     UI::TableColumnFlags::WidthFixed, scale * 340.0f);
+        UI::TableHeadersRow();
+
+        UI::ListClipper clipper(maps.Length);
+        while (clipper.Step()) {
+            for (int i = clipper.DisplayStart; i < clipper.DisplayEnd; i++) {
+                auto map = maps[maps.Length - 1 - i];
+                UI::PushID(map);
+
+                UI::TableNextRow();
+
+                UI::TableNextColumn();
+                UI::AlignTextToFramePadding();
+                UI::Text(g_styleMapNames ? map.nameColored : map.nameStripped);
+
+                UI::TableNextColumn();
+                UI::AlignTextToFramePadding();
+                if (map.timestamp > 0) {
+                    UI::Text(Time::FormatString("%F   %T", map.timestamp) + "   (" + FormatSeconds(now - map.timestamp) + " ago)");
+                } else {
+                    UI::Text("?");
+                }
+
+                UI::TableNextColumn();
+
+                UI::BeginDisabled(gettingMapInfo);
+                if (UI::Button(Icons::Refresh)) {
+                    map.GetInfo();
+                }
+                UI::SetTooltip("get info");
+                UI::EndDisabled();
+
+                UI::SameLine();
+                UI::BeginDisabled(!Permissions::PlayLocalMap());
+                if (UI::Button(Icons::Play)) {
                     map.Play();
                 }
+                UI::SetTooltip("play");
+                UI::EndDisabled();
 
-                if (true
-                    and UI::IsItemHovered()
-                    and UI::IsMouseReleased(UI::MouseButton::Right)
-                ) {
+                UI::SameLine();
+                UI::BeginDisabled(!Permissions::OpenAdvancedMapEditor());
+                if (UI::Button(Icons::Pencil)) {
                     map.Edit();
                 }
-            } else {
-                if (UI::BeginMenu((S_MapNameColor ? map.nameColored : map.nameStripped) + "##" + map.uid)) {
-                    if (UI::MenuItem(Icons::Play + " Play")) {
-                        UI::BeginDisabled(!hasPlayPermission);
-                        map.Play();
-                        UI::EndDisabled();
-                    }
+                UI::SetTooltip("edit");
+                UI::EndDisabled();
 
-                    if (UI::MenuItem(Icons::Pencil + " Edit")) {
-                        UI::BeginDisabled(!hasEditPermission);
-                        map.Edit();
-                        UI::EndDisabled();
-                    }
-
-                    if (UI::MenuItem(Icons::Download + " Download")) {
-                        map.CopyFromCache();
-                    }
-
-                    if (UI::MenuItem(Icons::Heartbeat + " Trackmania.io")) {
-                        map.OpenTmio();
-                    }
-
-                    UI::EndMenu();
+                UI::SameLine();
+                if (UI::Button(Icons::Download)) {
+                    map.Download();
                 }
+                UI::SetTooltip("download");
+
+                UI::SameLine();
+                if (UI::Button(Icons::Heartbeat)) {
+                    map.OpenTmio();
+                }
+                UI::SetTooltip("trackmania.io");
+
+                UI::SameLine();
+                UI::BeginDisabled(map.tmxId == -1);
+                if (UI::Button(Icons::Exchange)) {
+                    map.OpenTmx();
+                }
+                UI::SetTooltip("trackmania.exchange");
+                UI::EndDisabled();
+
+                UI::SameLine();
+                if (map.favorite) {
+                    if (UI::Button(Icons::Heart)) {
+                        map.RemoveFromFavorites();
+                    }
+                    UI::SetTooltip("remove from favorites");
+                } else {
+                    if (UI::Button(Icons::HeartO)) {
+                        map.AddToFavorites();
+                    }
+                    UI::SetTooltip("add to favorites");
+                }
+
+                UI::SameLine();
+                if (UI::Button(Icons::TrashO)) {
+                    Database::Remove(map.uid);
+                }
+                UI::SetTooltip("remove");
+
+                UI::PopID();
             }
         }
 
-        UI::EndMenu();
+        UI::PopStyleColor();
+        UI::EndTable();
     }
-}
-
-void AddMap(CGameCtnChallenge@ challenge) {
-    if (challenge is null) {
-        return;
-    }
-
-    Map@ map;
-
-    if (maps.Length == 0) {
-        @map = Map(challenge);
-
-        maps.InsertLast(map);
-
-        SaveHistoryFile();
-        return;
-    }
-
-    if (maps[maps.Length - 1].uid == challenge.EdChallengeId) {
-        return;
-    }
-
-    @map = Map(challenge);
-    int foundIndex = -1;
-
-    for (uint i = 0; i < maps.Length - 1; i++) {
-        if (maps[i].uid == map.uid) {
-            foundIndex = i;
-            break;
-        }
-    }
-
-    if (foundIndex > -1) {
-        for (uint i = foundIndex + 1; i < maps.Length; i++) {
-            Map@ movingMap = maps[i];
-            // trace("moving " + movingMap.nameQuoted + " from index " + i + " to " + tostring(i - 1));
-            maps[i - 1] = movingMap;
-        }
-
-        // trace("moving " + map.nameQuoted + " to end");
-        maps[maps.Length - 1] = map;
-    } else {
-        // trace("adding " + map.nameQuoted);
-        maps.InsertLast(map);
-    }
-
-    if (maps.Length > S_HistoryMax) {
-        // trace("over limit, removing earliest map");
-        maps.RemoveAt(0);
-    }
-
-    SaveHistoryFile();
-}
-
-void LoadHistoryFile() {
-    trace("loading history.json");
-
-    if (!IO::FileExists(historyFile)) {
-        warn("history.json not found! you should play some maps");
-        return;
-    }
-
-    Json::Value@ file = Json::FromFile(historyFile);
-    for (uint i = 0; i < file.Length; i++) {
-        Json::Value@ jsonMap = file[tostring(i)];
-        maps.InsertLast(Map(jsonMap));
-    }
-}
-
-// courtesy of "BetterTOTD" plugin - https://github.com/XertroV/tm-better-totd
-void ReturnToMenu() {
-    auto App = cast<CTrackMania>(GetApp());
-
-    if (App.Network.PlaygroundClientScriptAPI.IsInGameMenuDisplayed) {
-        App.Network.PlaygroundInterfaceScriptHandler.CloseInGameMenu(
-            CGameScriptHandlerPlaygroundInterface::EInGameMenuResult::Quit
-        );
-    }
-
-    App.BackToMainMenu();
-
-    while (!App.ManiaTitleControlScriptAPI.IsReady) {
-        yield();
-    }
-}
-
-void SaveHistoryFile() {
-    trace("saving history.json");
-
-    Json::Value@ jsonMaps = Json::Object();
-
-    for (uint i = 0; i < maps.Length; i++) {
-        jsonMaps[tostring(i)] = maps[i].ToJson();
-    }
-
-    Json::ToFile(historyFile, jsonMaps, true);
 }
