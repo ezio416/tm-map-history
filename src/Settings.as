@@ -7,6 +7,7 @@ bool S_HideWithGame = true;
 [Setting category="General" name="Show/hide with Openplanet UI"]
 bool S_HideWithOP = false;
 
+
 [SettingsTab name="Debug" icon="Bug"]
 void SettingsTab_Debug() {
     const float scale = UI::GetScale();

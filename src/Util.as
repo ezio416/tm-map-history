@@ -9,7 +9,12 @@ string FormatSeconds(int seconds) {
     minutes %= 60;
     int days = hours / 24;
     hours %= 24;
+    int years = days / 365;
+    days %= 365;
 
+    if (years > 0) {
+        return years + "y";
+    }
     if (days > 0) {
         return days + "d";
     }
